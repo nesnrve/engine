@@ -1,11 +1,12 @@
 #include "window.h"
 
 #include <dwmapi.h>
+
 #include <wil/result.h>
 #include <wil/registry.h>
 
 namespace {
-	bool is_dark_mode() noexcept {
+	[[nodiscard]] bool is_dark_mode() noexcept {
 		DWORD light_theme{};
 
 		const auto hr = wil::reg::get_value_dword_nothrow(
@@ -47,13 +48,15 @@ namespace {
 		return DefWindowProcW(hwnd, message, wparam, lparam);
 	}
 
-	ATOM register_window_class(HINSTANCE instance) {
+	[[nodiscard]] ATOM register_window_class(HINSTANCE instance) {
 		WNDCLASSEXW wc{};
 		wc.cbSize = sizeof(wc);
 		wc.lpfnWndProc = window_proc;
 		wc.hInstance = instance;
-		wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 		wc.lpszClassName = L"EngineWindowClass";
+
+		wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+		THROW_LAST_ERROR_IF_NULL(wc.hCursor);
 
 		const auto atom = RegisterClassExW(&wc);
 		THROW_LAST_ERROR_IF(atom == 0);
@@ -96,7 +99,11 @@ Window::Window(int width, int height, const wchar_t* title) {
 
 	THROW_LAST_ERROR_IF_NULL(hwnd.get());
 	apply_window_theme(hwnd.get());
+}
+
+void Window::show() const noexcept {
 	ShowWindow(hwnd.get(), SW_SHOW);
+	SetForegroundWindow(hwnd.get());
 }
 
 HWND Window::handle() const noexcept {

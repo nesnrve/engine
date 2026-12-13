@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+
 #include <wil/resource.h>
 
 class Window {
@@ -13,6 +14,7 @@ public:
 	Window(Window&&) = delete;
 	Window& operator=(Window&&) = delete;
 
+	void show() const noexcept;
 	[[nodiscard]] HWND handle() const noexcept;
 	[[nodiscard]] bool process_messages() const noexcept;
 
