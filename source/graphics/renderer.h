@@ -1,8 +1,13 @@
 #pragma once
 
+#include "mesh.h"
+
+#include <span>
+#include <cstdint>
+
 #include <windows.h>
-#include <d3d11_4.h>
-#include <dxgi1_6.h>
+#include <d3d11.h>
+#include <dxgi1_2.h>
 
 #include <wil/com.h>
 
@@ -15,12 +20,19 @@ public:
 
 	Renderer(Renderer&&) = delete;
 	Renderer& operator=(Renderer&&) = delete;
-
-	void render();
+	
+	void render(const Mesh& mesh);
+	[[nodiscard]] Mesh upload(
+		std::span<const Vertex> vertices,
+		std::span<const std::uint32_t> indices
+	) const;
 
 private:
 	wil::com_ptr<ID3D11Device> device{};
 	wil::com_ptr<ID3D11DeviceContext> context{};
 	wil::com_ptr<IDXGISwapChain1> swap_chain{};
 	wil::com_ptr<ID3D11RenderTargetView> render_target{};
+	wil::com_ptr<ID3D11VertexShader> vertex_shader{};
+	wil::com_ptr<ID3D11PixelShader> pixel_shader{};
+	wil::com_ptr<ID3D11InputLayout> input_layout{};
 };

@@ -1,9 +1,11 @@
 #include "window.h"
 
+#include <windows.h>
 #include <dwmapi.h>
+#include <strsafe.h>
 
-#include <wil/result.h>
 #include <wil/registry.h>
+#include <wil/result_macros.h>
 
 namespace {
 	[[nodiscard]] bool is_dark_mode() noexcept {
